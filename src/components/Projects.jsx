@@ -7,6 +7,67 @@ import '../App.css';
 const PROJECT_CATEGORIES = ['ALL', 'MOBILE', 'WEB & PLATFORMS', 'FINTECH & COMMERCE'];
 
 const PROJECTS = [
+{
+    title: 'MotoLend Loan App',
+    category: 'MOBILE',
+    type: 'Mobile Application',
+    status: 'PRODUCTION',
+    platformIcon: <FiSmartphone />,
+    description:
+      "Motolend is a digital financial service platform operating in Nigeria that provides quick, paperless micro-loans directly to users' mobile phones and bank accounts.",
+    tech: ['Flutter', 'Dart', 'REST API', 'Secure REST API', 'Payment Gateways', 'Biometrics', 'Geolocation'],
+    architecture: 'Handle urgent expenses, support your hustle, or cover everyday needs without stress.',
+    image: '/motolend.png',
+    link: 'https://play.google.com/store/',
+    badge: '100+ DOWNLOADS',
+  },
+
+
+  {
+    title: 'Vouch Express Credit Bureau',
+    category: 'MOBILE',
+    type: 'Mobile Application',
+    status: 'TESTING',
+    platformIcon: <FiSmartphone />,
+    description:
+      "Vouch Express is a borderless wallet built for emerging markets that lets you send money, receive money, guarantee credit for people you trust, receive guaranteed payments when selling on credit, and access a new generation of secured lending, all from one intelligent dashboard.",
+    tech: ['Flutter', 'Dart', 'REST API', 'Secure REST API', 'Payment Gateways', 'Biometrics', 'Geolocation'],
+    architecture: 'High-security transaction payload encryption between clients, loaner and guarantors & automated repayment system',
+    image: '/vouch.png',
+    link: 'https://usevouchpay.com/',
+    badge: '100+ DOWNLOADS',
+  },
+
+  {
+    title: 'Plenti Marketplace',
+    category: 'MOBILE',
+    type: 'Mobile Application',
+    status: 'PRODUCTION',
+    platformIcon: <FiSmartphone />,
+    description:
+      "An online shopping and delivery platform that helps users buy groceries, household essentials, and lifestyle items",
+    tech: ['Flutter', 'Dart', 'REST API', 'Riverpod', 'Geolocation'],
+    architecture: "Clean Architecture that handles customer's requests in real time",
+    image: '/plenti.png',
+    link: 'https://play.google.com/store/apps/details?id=com.plentie.ng.app&hl=en',
+    badge: '100+ DOWNLOADS',
+  },
+
+  {
+    title: 'Darvinks: Shop manager ',
+    category: 'MOBILE',
+    type: 'Mobile, Desktop, Web',
+    status: 'TESTING',
+    platformIcon: <FiSmartphone />,
+    description:
+      "A store management app that helps the managements manage thier works, and store activites remotely",
+    tech: ['Flutter', 'Dart', 'REST API', 'Riverpod', 'Geolocation', 'Face Verification'],
+    architecture: "Complex and Clean Architecture that manages all users level in the organization",
+    image: '/darvinks.png',
+    link: 'https://www.darvinkshealthcare.com/',
+    badge: '100+ DOWNLOADS',
+  },
+
   {
     title: 'Jami: Thrive Locally',
     category: 'MOBILE',
