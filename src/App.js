@@ -1,75 +1,124 @@
-import React, { useState, useEffect } from 'react';
-import Navbar from './components/Navbar';
-import ParticleBackground from './components/ParticleBackground';
-import CustomCursor from './components/CustomCursor';
-import TerminalModal from './components/TerminalModal';
-import HeaderSection from './components/Header';
-import AboutMe from './components/AboutMe';
-import Skills from './components/Skills';
-import AllProjects from './components/Projects';
-import Marketplace from './components/Marketplace';
-import Playground from './components/Playground';
-import ContactSection from './components/ContactSection';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig, useScroll, useSpring } from 'framer-motion';
+import { FiCheck } from 'react-icons/fi';
+import Nav from './components/Nav';
+import Hero from './components/Hero';
+import About from './components/About';
+import Work from './components/Work';
+import Stack from './components/Stack';
+import Store from './components/Store';
+import Arcade from './components/Arcade';
+import Contact from './components/Contact';
 import Footer from './components/Footer';
+import CommandPalette from './components/CommandPalette';
+import './styles.css';
 
-function App() {
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
-  const [isTerminalOpen, setIsTerminalOpen] = useState(false);
+function initialTheme() {
+  const saved = localStorage.getItem('theme');
+  if (saved === 'light' || saved === 'dark') return saved;
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+export default function App() {
+  const [theme, setTheme] = useState(initialTheme);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-  // Keyboard shortcut Ctrl+` or Cmd+K to open terminal
+  // Follow the OS setting until the visitor picks a theme themselves.
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && (e.key === '`' || e.key === 'k')) {
-        e.preventDefault();
-        setIsTerminalOpen((prev) => !prev);
-      }
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onChange = (e) => {
+      if (!localStorage.getItem('theme-picked')) setTheme(e.matches ? 'light' : 'dark');
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
+  const toggleTheme = useCallback(() => {
+    localStorage.setItem('theme-picked', '1');
+    const apply = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
+  }, []);
+
+  const notify = useCallback((message) => {
+    setToast(message);
+    window.clearTimeout(notify.t);
+    notify.t = window.setTimeout(() => setToast(null), 2200);
+  }, []);
+
+  // ⌘K / Ctrl+K opens the command palette.
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Cursor spotlight on every .card.
+  useEffect(() => {
+    const onMove = (e) => {
+      const card = e.target.closest?.('.card');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
 
   return (
-    <div className="App">
-      {/* Interactive Particle Neural Network */}
-      <ParticleBackground />
-
-      {/* Futuristic Cursor Crosshair */}
-      <CustomCursor />
-
-      {/* Floating HUD Navigation */}
-      <Navbar
+    <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <motion.div className="progress" style={{ scaleX: progress }} />
+      <div className="backdrop" aria-hidden="true" />
+      <Nav theme={theme} toggleTheme={toggleTheme} openPalette={() => setPaletteOpen(true)} />
+      <main id="main">
+        <Hero />
+        <About />
+        <Work />
+        <Stack />
+        <Store />
+        <Arcade theme={theme} />
+        <Contact notify={notify} />
+      </main>
+      <Footer />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        toggleTheme={toggleTheme}
         theme={theme}
-        toggleTheme={toggleTheme}
-        onOpenTerminal={() => setIsTerminalOpen(true)}
+        notify={notify}
       />
-
-      {/* Main Sections */}
-      <HeaderSection onOpenTerminal={() => setIsTerminalOpen(true)} />
-      <AboutMe />
-      <Skills />
-      <AllProjects />
-      <Marketplace />
-      <Playground />
-      <ContactSection />
-      <Footer onOpenTerminal={() => setIsTerminalOpen(true)} />
-
-      {/* Interactive Developer HUD Console Modal */}
-      <TerminalModal
-        isOpen={isTerminalOpen}
-        onClose={() => setIsTerminalOpen(false)}
-        toggleTheme={toggleTheme}
-      />
-    </div>
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            className="toast"
+            role="status"
+            initial={{ opacity: 0, y: 16, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, y: 16, x: '-50%' }}
+          >
+            <FiCheck /> {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }
-
-export default App;
