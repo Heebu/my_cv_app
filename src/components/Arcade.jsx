@@ -1,7 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FiArrowDown, FiArrowLeft, FiArrowRight, FiArrowUp, FiPause, FiPlay, FiRotateCcw, FiVolume2, FiVolumeX } from 'react-icons/fi';
 import { SectionHead } from './ui';
+import SceneBoundary from '../scene/SceneBoundary';
+
+const SnakeBoard = lazy(() => import('../scene/SnakeBoard'));
 
 const N = 20; // grid cells per side
 const SPEEDS = { chill: 150, normal: 115, turbo: 85 };
@@ -62,7 +65,7 @@ function freshState() {
   };
 }
 
-export default function Arcade({ theme }) {
+export default function Arcade({ theme, webgl }) {
   const canvasRef = useRef(null);
   const stageRef = useRef(null);
   const game = useRef(freshState());
@@ -79,6 +82,20 @@ export default function Arcade({ theme }) {
   const [sound, setSound] = useState(false);
   const [best, setBest] = useState(() => readBest('classic'));
   const [record, setRecord] = useState(false);
+  const [near, setNear] = useState(false); // load the 3D board only when it is about to be seen
+  const [solid, setSolid] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [solidReady, setSolidReady] = useState(false);
+  const [solidFailed, setSolidFailed] = useState(false);
+  const visibleRef = useRef(false);
+  const flatRef = useRef(true);
+  const canSolid = webgl && !solidFailed;
+  const showSolid = canSolid && solid && near;
+  flatRef.current = !(showSolid && solidReady);
+  const onSolidReady = useCallback(() => setSolidReady(true), []);
+  const onSolidFail = useCallback(() => {
+    setSolidFailed(true);
+    setSolidReady(false);
+  }, []);
 
   const setStatus = (s) => {
     statusRef.current = s;
@@ -276,6 +293,7 @@ export default function Arcade({ theme }) {
         }
       }
       const alpha = running ? Math.min(g.acc / tickMs(), 1) : 1;
+      g.alpha = alpha;
 
       // effects
       g.particles = g.particles.filter((p) => p.life > 0);
@@ -290,6 +308,12 @@ export default function Arcade({ theme }) {
       g.popups.forEach((p) => (p.life -= dt / 900));
       g.shake = Math.max(0, g.shake - dt / 350);
       g.flash = Math.max(0, g.flash - dt / 400);
+
+      // The 3D board is on show, or the game is off screen: nothing to draw here.
+      if (!flatRef.current || !visibleRef.current) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
 
       ctx.save();
       ctx.clearRect(0, 0, size, size);
@@ -460,13 +484,17 @@ export default function Arcade({ theme }) {
     document.addEventListener('visibilitychange', onHide);
     const io = new IntersectionObserver(
       ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
         inViewRef.current = entry.intersectionRatio > 0.5;
         if (entry.intersectionRatio < 0.2 && statusRef.current === 'running') setStatus('paused');
       },
       { threshold: [0, 0.2, 0.5, 1] }
     );
     io.observe(stageRef.current);
+    const ahead = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: '600px' });
+    ahead.observe(stageRef.current);
     return () => {
+      ahead.disconnect();
       document.removeEventListener('visibilitychange', onHide);
       io.disconnect();
     };
@@ -506,7 +534,7 @@ export default function Arcade({ theme }) {
               Take a break. <span className="dim">Play Snake.</span>
             </>
           }
-          aside="Built from scratch on a canvas, with smooth movement, levels, bonus food and two modes."
+          aside="Built from scratch, on a three.js board or a flat canvas, with smooth movement, levels, bonus food and two modes."
         />
 
         <div className="arcade">
@@ -518,6 +546,20 @@ export default function Arcade({ theme }) {
                 <span className="hud-item"><span>LVL</span><b>{level}</b></span>
               </div>
               <div className="hud-group" style={{ gap: 6 }}>
+                {canSolid && (
+                  <button
+                    className="view-toggle"
+                    onClick={() => {
+                      setSolidReady(false);
+                      setSolid((s) => !s);
+                    }}
+                    aria-pressed={solid}
+                    aria-label="3D view"
+                  >
+                    <span className={solid ? '' : 'on'}>2D</span>
+                    <span className={solid ? 'on' : ''}>3D</span>
+                  </button>
+                )}
                 <button className="icon-btn" style={{ width: 34, height: 34 }} onClick={() => setSound((s) => !s)} aria-label={sound ? 'Mute sound' : 'Turn sound on'}>
                   {sound ? <FiVolume2 /> : <FiVolumeX />}
                 </button>
@@ -530,14 +572,21 @@ export default function Arcade({ theme }) {
             </div>
 
             <div
-              className="game-stage"
+              className={`game-stage ${showSolid && solidReady ? 'solid' : ''}`}
               ref={stageRef}
               tabIndex={0}
               aria-label="Snake game. Use arrow keys or WASD to move, space to pause."
               onPointerDown={onPointerDown}
               onPointerUp={onPointerUp}
             >
-              <canvas ref={canvasRef} />
+              <canvas ref={canvasRef} className="flat-board" />
+              {showSolid && (
+                <SceneBoundary onFail={onSolidFail}>
+                  <Suspense fallback={null}>
+                    <SnakeBoard n={N} game={game} theme={theme} modeRef={settings} onReady={onSolidReady} onFail={onSolidFail} />
+                  </Suspense>
+                </SceneBoundary>
+              )}
               <AnimatePresence>
                 {status !== 'running' && (
                   <motion.div className="game-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig, useScroll, useSpring } from 'framer-motion';
 import { FiCheck } from 'react-icons/fi';
 import Nav from './components/Nav';
@@ -11,7 +11,12 @@ import Arcade from './components/Arcade';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import CommandPalette from './components/CommandPalette';
+import SceneBoundary from './scene/SceneBoundary';
+import { hasWebGL2 } from './scene/bus';
 import './styles.css';
+
+// three.js is loaded on demand, in its own chunk.
+const DeviceScene = lazy(() => import('./scene/DeviceScene'));
 
 function initialTheme() {
   const saved = localStorage.getItem('theme');
@@ -21,6 +26,8 @@ function initialTheme() {
 
 export default function App() {
   const [theme, setTheme] = useState(initialTheme);
+  const [webgl, setWebgl] = useState(hasWebGL2);
+  const [sceneKey, setSceneKey] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const { scrollYProgress } = useScroll();
@@ -41,6 +48,13 @@ export default function App() {
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  // Without 3D the page drops the space reserved for it and uses the 2D hero.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('has-scene', webgl);
+  }, [webgl]);
+  const dropScene = useCallback(() => setWebgl(false), []);
+  const rebuildScene = useCallback(() => setSceneKey((k) => k + 1), []);
 
   const toggleTheme = useCallback(() => {
     localStorage.setItem('theme-picked', '1');
@@ -88,14 +102,21 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <motion.div className="progress" style={{ scaleX: progress }} />
       <div className="backdrop" aria-hidden="true" />
+      {webgl && (
+        <SceneBoundary onFail={dropScene}>
+          <Suspense fallback={null}>
+            <DeviceScene key={sceneKey} onFail={dropScene} onRestored={rebuildScene} />
+          </Suspense>
+        </SceneBoundary>
+      )}
       <Nav theme={theme} toggleTheme={toggleTheme} openPalette={() => setPaletteOpen(true)} />
       <main id="main">
-        <Hero />
+        <Hero webgl={webgl} />
         <About />
         <Work />
         <Stack />
         <Store />
-        <Arcade theme={theme} />
+        <Arcade theme={theme} webgl={webgl} />
         <Contact notify={notify} />
       </main>
       <Footer />

@@ -12,6 +12,7 @@ export default function About() {
         <SectionHead
           index="01"
           label="About"
+          slot="about"
           title={
             <>
               Engineer first. <span className="dim">Curious about every layer underneath.</span>

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FiArrowUpRight, FiGithub } from 'react-icons/fi';
 import { EASE, Reveal, SectionHead } from './ui';
+import { setScene } from '../scene/bus';
 import { FEATURED, PRODUCT_FILTERS, PRODUCTS, PROFILE, REPOS } from '../data';
 
 function CodeVisual() {
@@ -98,9 +99,14 @@ function Feature({ f, i }) {
   );
 }
 
-function Product({ p }) {
+function Product({ p, onPick, onLeave }) {
   return (
     <motion.article
+      data-product={p.title}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && onPick(p)}
+      onPointerLeave={onLeave}
+      onFocus={() => onPick(p)}
+      onBlur={onLeave}
       layout
       className="card product"
       initial={{ opacity: 0, scale: 0.96 }}
@@ -145,6 +151,34 @@ export default function Work() {
   const [filter, setFilter] = useState('All');
   const list = filter === 'All' ? PRODUCTS : PRODUCTS.filter((p) => p.category === filter);
 
+  const grid = useRef(null);
+  const pointed = useRef(false);
+
+  const pick = useCallback((p) => {
+    pointed.current = true;
+    setScene({ product: p });
+  }, []);
+  const leave = useCallback(() => {
+    pointed.current = false;
+  }, []);
+
+  // The device shows the product being pointed at, or else the one in the
+  // middle of the screen as the visitor scrolls.
+  useEffect(() => {
+    setScene({ product: list[0] });
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((e) => e.isIntersecting);
+        const p = hit && !pointed.current && PRODUCTS.find((x) => x.title === hit.target.dataset.product);
+        if (p) setScene({ product: p });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    grid.current.querySelectorAll('[data-product]').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
+
   return (
     <section className="section" id="work">
       <div className="container">
@@ -180,13 +214,18 @@ export default function Work() {
           </div>
         </div>
 
-        <motion.div layout className="product-grid">
-          <AnimatePresence mode="popLayout">
-            {list.map((p) => (
-              <Product p={p} key={p.title} />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        <div className="product-stage">
+          <motion.div layout className="product-grid" ref={grid}>
+            <AnimatePresence mode="popLayout">
+              {list.map((p) => (
+                <Product p={p} key={p.title} onPick={pick} onLeave={leave} />
+              ))}
+            </AnimatePresence>
+          </motion.div>
+          <div className="slot-rail">
+            <div className="slot slot-product" data-slot="product" aria-hidden="true" />
+          </div>
+        </div>
 
         <div className="repo-list">
           <div className="subhead">

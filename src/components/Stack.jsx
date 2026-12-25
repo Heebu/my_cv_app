@@ -6,6 +6,7 @@ import {
   SiSupabase, SiTailwindcss, SiTypescript, SiVercel,
 } from 'react-icons/si';
 import { Reveal, SectionHead } from './ui';
+import { setScene } from '../scene/bus';
 import { STACK } from '../data';
 
 const ICONS = {
@@ -31,9 +32,23 @@ export default function Stack() {
           }
           aside="Dart is home, but I work across the stack and pick whatever the product needs."
         />
+        <div className="slot slot-stack" data-slot="stack" aria-hidden="true">
+          {STACK.map((g, i) => (
+            <span className={`layer-tag ${i % 2 ? 'left' : 'right'}`} data-layer-tag={i} key={g.title}>
+              {g.title}
+            </span>
+          ))}
+        </div>
         <div className="stack-grid">
           {STACK.map((g, i) => (
-            <Reveal key={g.title} delay={i * 0.07} className="card stack-group">
+            <Reveal
+              key={g.title}
+              delay={i * 0.07}
+              className="card stack-group"
+              data-layer-card={i}
+              onPointerEnter={() => setScene({ layer: i })}
+              onPointerLeave={() => setScene({ layer: -1 })}
+            >
               <h3>{g.title}</h3>
               <p>{g.text}</p>
               <ul className="stack-items">

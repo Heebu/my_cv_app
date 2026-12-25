@@ -22,7 +22,7 @@ export default function Footer() {
         <div className="wordmark" aria-hidden="true">HEEBU</div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} {PROFILE.name}. Designed and built by me.</span>
-          <span className="mono">React · Framer Motion · Canvas</span>
+          <span className="mono">React · three.js · Framer Motion</span>
         </div>
       </div>
     </footer>

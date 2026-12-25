@@ -83,12 +83,16 @@ function Counter({ value }) {
   return <span ref={ref}>0{suffix}</span>;
 }
 
-export default function Hero() {
+export default function Hero({ webgl }) {
   return (
     <>
       <section className="hero" id="top">
-        <HeroField />
-        <div className="hero-fade" />
+        {!webgl && (
+          <>
+            <HeroField />
+            <div className="hero-fade" />
+          </>
+        )}
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
             <a href="#contact" className="status-chip">
@@ -142,6 +146,7 @@ export default function Hero() {
             </div>
           </motion.div>
         </div>
+        <div className="slot slot-hero" data-slot="hero" aria-hidden="true" />
         <a href="#about" className="scroll-cue" aria-label="Scroll to about">
           <span />
         </a>

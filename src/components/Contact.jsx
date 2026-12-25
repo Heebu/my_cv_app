@@ -1,12 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FiArrowRight, FiArrowUpRight, FiCopy, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 import { FaWhatsapp, FaXTwitter } from 'react-icons/fa6';
 import { Reveal } from './ui';
+import { setScene } from '../scene/bus';
 import { PROFILE } from '../data';
 
 export default function Contact({ notify }) {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  // The device beside the form shows the message as it is written.
+  useEffect(() => setScene({ draft: form }), [form]);
 
   const submit = (e) => {
     e.preventDefault();
@@ -84,6 +88,7 @@ export default function Contact({ notify }) {
               Send message <FiArrowRight className="arrow" />
             </button>
           </Reveal>
+          <div className="slot slot-contact" data-slot="contact" aria-hidden="true" />
         </div>
       </div>
     </section>

@@ -20,8 +20,8 @@ export function Reveal({ children, delay = 0, y = 24, as = 'div', className, ...
   );
 }
 
-/** Section heading: numbered label, big title and optional aside. */
-export function SectionHead({ index, label, title, aside }) {
+/** Section heading: numbered label, big title, optional aside and optional box for the 3D device. */
+export function SectionHead({ index, label, title, aside, slot }) {
   return (
     <div className="section-head">
       <div>
@@ -37,6 +37,7 @@ export function SectionHead({ index, label, title, aside }) {
           {aside}
         </Reveal>
       )}
+      {slot && <div className={`slot slot-${slot}`} data-slot={slot} aria-hidden="true" />}
     </div>
   );
 }
