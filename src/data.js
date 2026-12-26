@@ -173,8 +173,7 @@ export const PRODUCTS = [
     badge: 'Live',
     text: 'A customer app and a vendor app for a multi-merchant marketplace: catalogue, checkout, order tracking and merchant tools.',
     tags: ['Flutter', 'BLoC', 'Firebase', 'Hive'],
-    image:
-      'https://play-lh.googleusercontent.com/3RuaQfTeXhu5fZAzEoATnZApbIFl_EBJFoz3xF9xYiyRHrobo6F7TezIFcXa1wShRkDG0Y9D8gdROR3nxaYewg=w240-h480-rw',
+    image: '/icons/zella.webp',
     contain: true,
     link: 'https://play.google.com/store/apps/details?id=com.zella.ng',
     linkLabel: 'Google Play',
@@ -198,8 +197,7 @@ export const PRODUCTS = [
     badge: 'Live',
     text: 'Fashion and footwear shopping with global brands, package tracking and inventory locks that stop overselling during product drops.',
     tags: ['Flutter', 'Node.js', 'MongoDB', 'JWT'],
-    image:
-      'https://play-lh.googleusercontent.com/EylVqq-InbAuzt4JLJywNb3svWpjcM_NAet5RHcQ4BeFR2vQjL7c7T9qGBXoXj-X_A=w240-h480-rw',
+    image: '/icons/bootiq.webp',
     contain: true,
     link: 'https://play.google.com/store/apps/details?id=com.bootiq.user',
     linkLabel: 'Google Play',
@@ -211,8 +209,7 @@ export const PRODUCTS = [
     badge: 'Live',
     text: 'A two-sided food platform: customers order and pay with Paystack, and restaurants register their kitchens and manage orders in a companion app.',
     tags: ['Flutter', 'Stacked', 'Firebase', 'Paystack'],
-    image:
-      'https://play-lh.googleusercontent.com/Ywo7jS0_h_kp_bdDrJRdJLPzzKLTbDc2-qgJ1CvKDf2adi0KF-8RQbWH6zRGeMfjsbY=w240-h480-rw',
+    image: '/icons/quikfood.webp',
     contain: true,
     link: 'https://play.google.com/store/apps/details?id=com.quikfood.quik_food',
     linkLabel: 'Google Play',
