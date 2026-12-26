@@ -116,7 +116,7 @@ function Product({ p, onPick, onLeave }) {
     >
       <div className="product-media">
         {p.image ? (
-          <img src={p.image} alt={`${p.title} screenshot`} className={p.contain ? 'contain' : undefined} loading="lazy" />
+          <img src={p.image} alt={`${p.title} screenshot`} className={[p.contain && 'contain', p.whiteLogo && 'white-logo'].filter(Boolean).join(' ') || undefined} loading="lazy" />
         ) : (
           <span className="mono" style={{ fontSize: 28, letterSpacing: '-0.04em', color: 'var(--muted)' }}>
             {p.title}

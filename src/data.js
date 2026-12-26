@@ -163,6 +163,7 @@ export const PRODUCTS = [
     text: 'Quick, paperless micro-loans paid straight to a user’s bank account, with biometric sign-in.',
     tags: ['Flutter', 'REST', 'Biometrics'],
     image: '/motolend.png',
+    whiteLogo: true, // gets a dark tile in the light theme
     link: null,
   },
   {
@@ -186,6 +187,7 @@ export const PRODUCTS = [
     text: 'Online shopping and delivery for groceries, household essentials and lifestyle items.',
     tags: ['Flutter', 'Provider', 'Firebase'],
     image: '/plenti.png',
+    whiteLogo: true, // gets a dark tile in the light theme
     link: 'https://play.google.com/store/apps/details?id=com.plentie.ng.app',
     linkLabel: 'Google Play',
   },

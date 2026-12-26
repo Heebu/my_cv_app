@@ -115,7 +115,7 @@ function tile(ctx, p, x, y, s, pal, { grey, onReady }) {
   ctx.save();
   rr(ctx, x, y, s, s, s * 0.24);
   ctx.clip();
-  ctx.fillStyle = pal.light ? '#e9e9e9' : '#1c1c1c';
+  ctx.fillStyle = pal.light && !p.whiteLogo ? '#e9e9e9' : '#1c1c1c';
   ctx.fillRect(x, y, s, s);
   if (img) {
     const pad = img.width === img.height ? 0 : s * 0.12;
